@@ -422,6 +422,23 @@
 	flex-shrink: 0;
 }
 
+/* "Unit [lb]": the unit select's own visible label (WCAG 3.3.2), inline so the
+ * number box and the select stay on one line. */
+.vsps-overlay .vsps-form .vsps-weight-unit {
+	display: flex;
+	align-items: center;
+	gap: 6px;
+	flex-shrink: 0;
+}
+
+.vsps-overlay .vsps-form .vsps-sub-label {
+	width: auto;
+	font-size: 0.85em;
+	font-weight: 600;
+	color: #333;
+	margin: 0;
+}
+
 /* Pet's age: [ 3 ] years [ 2 ] months, together taking one half of a row. */
 .vsps-overlay .vsps-form .vsps-age {
 	display: flex;

@@ -160,6 +160,7 @@ class VSPS_Shortcode {
 				'mixed'          => __( 'Mixed breed?', 'vetspire-scheduler' ),
 				'birthDate'      => __( "Pet's birth date", 'vetspire-scheduler' ),
 				'weight'         => __( 'Weight', 'vetspire-scheduler' ),
+				'weightUnit'     => __( 'Unit', 'vetspire-scheduler' ),
 				'color'          => __( 'Color', 'vetspire-scheduler' ),
 				'microchip'      => __( 'Microchip number', 'vetspire-scheduler' ),
 				'petNotes'       => __( 'Notes about your pet', 'vetspire-scheduler' ),

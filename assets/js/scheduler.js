@@ -68,6 +68,7 @@
 		mixed: 'Mixed breed?',
 		birthDate: "Pet's birth date",
 		weight: 'Weight',
+		weightUnit: 'Unit',
 		color: 'Color',
 		microchip: 'Microchip number',
 		petNotes: 'Notes about your pet',
@@ -2396,6 +2397,12 @@
 				control.id = n + '-' + (control.name || 'field');
 				if (0 === i && label) { label.htmlFor = control.id; }
 			});
+			// A second control in the field (the weight unit) brings its own visible
+			// label, named by data-vsps-for = the control's name.
+			Array.prototype.forEach.call(field.querySelectorAll('label[data-vsps-for]'), function (sub) {
+				var control = field.querySelector('[name="' + sub.getAttribute('data-vsps-for') + '"]');
+				if (control) { sub.htmlFor = control.id; }
+			});
 		});
 		Array.prototype.forEach.call(form.querySelectorAll('[required]'), function (control) {
 			control.setAttribute('aria-required', 'true');
@@ -2676,7 +2683,8 @@
 		if (f.age) { items.push({ html: ageField(f.age) }); }
 		if (f.weight) {
 			items.push({ html: fieldWrap(I18N.weight, f.weight, '<span class="vsps-weight"><input name="weight" type="number" min="0.1" max="2000" step="0.1"' +
-				(f.weight === 2 ? ' required' : '') + '><select name="weight_unit" aria-label="' + escAttr(I18N.weight) + ' unit"><option value="LB">lb</option><option value="KG">kg</option></select></span>') });
+				(f.weight === 2 ? ' required' : '') + '><span class="vsps-weight-unit"><label class="vsps-sub-label" data-vsps-for="weight_unit">' + escHtml(I18N.weightUnit) +
+				'</label><select name="weight_unit"><option value="LB">lb</option><option value="KG">kg</option></select></span></span>') });
 		}
 		if (f.color) { items.push({ html: fieldInput('color', I18N.color, f.color) }); }
 		if (f.microchip) { items.push({ html: fieldInput('microchip', I18N.microchip, f.microchip, 'text', ' inputmode="numeric"') }); }

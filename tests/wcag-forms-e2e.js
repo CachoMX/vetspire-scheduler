@@ -104,12 +104,8 @@ function auditForm(page) {
     form.querySelectorAll('input:not([name="vsps_hp"]), select, textarea').forEach((el) => {
       if (!el.id) { out.noLabelFor.push(el.name + ' (no id)'); return; }
       if (ids[el.id] > 1) out.dupIds.push(el.id);
-      // The weight unit (lb/kg) sits inside the visible "Weight" label next to
-      // the number; it is named by its own aria-label.
-      if (el.name === 'weight_unit') {
-        if (!el.getAttribute('aria-label') || !el.closest('.vsps-field')) out.noLabelFor.push('weight_unit');
-        return;
-      }
+      // The weight unit (lb/kg) has its own visible "Unit" label since 1.30.4
+      // (Raul's QC), so it goes through the normal label check below.
       // Pet's age (1.30.0): years + months boxes under one "Pet's age" label, each
       // named by its aria-label. Required means one of the two, so neither box is
       // required on its own; the visible hint (aria-describedby) says so.
@@ -132,7 +128,7 @@ function auditForm(page) {
       if (el.required && el.getAttribute('aria-required') !== 'true') out.reqNoAria.push(el.name);
       if (!el.required && el.getAttribute('aria-required') === 'true') out.ariaNoReq.push(el.name);
       if (el.required && !starred) out.reqNoStar.push(el.name);
-      if (!el.required && starred && el.name !== 'weight_unit') out.starNotReq.push(el.name);
+      if (!el.required && starred) out.starNotReq.push(el.name);
     });
     const first = form.firstElementChild;
     out.hasRequired = !!form.querySelector('[required]');
