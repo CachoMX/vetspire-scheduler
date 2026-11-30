@@ -97,6 +97,8 @@ function auditWeight(page) {
       selAriaLabel: sel.getAttribute('aria-label'),
       weightText: weightLabel ? weightLabel.textContent.replace(/\s+/g, ' ').trim() : null,
       sameLine: mid >= n.top && mid <= n.bottom,
+      numWidth: Math.round(n.width),
+      idUnique: !!sel.id && document.querySelectorAll('#' + CSS.escape(sel.id)).length === 1,
       selInsideField: s.right <= form.getBoundingClientRect().right + 0.5,
     }
   })
@@ -120,17 +122,18 @@ function checkWeight(label, a) {
   check(`${label}: no asterisk on Unit`, !a.unitStar)
   check(`${label}: "Weight *" still labels the number box`, a.weightText === 'Weight *', a.weightText)
   check(`${label}: number box and unit select on one line, inside the form`, a.sameLine && a.selInsideField, a)
+  check(`${label}: number box keeps a usable width (>= 80px)`, a.numWidth >= 80, a.numWidth)
+  check(`${label}: unit select id is unique in the page`, a.idUnique, a.selId)
 }
 
 ;(async () => {
   const b = await puppeteer.launch({ executablePath: 'C:/Program Files/Google/Chrome/Application/chrome.exe', headless: 'new' })
   const errors = []
-  for (const vp of [{ name: 'phone 360', width: 360, height: 740, isMobile: true, hasTouch: true }, { name: 'desktop 1280', width: 1280, height: 900 }]) {
+  for (const vp of [{ name: 'phone 360', width: 360, height: 740, isMobile: true, hasTouch: true }, { name: 'half-width row 520', width: 520, height: 800 }, { name: 'desktop 1280', width: 1280, height: 900 }]) {
     const p = await b.newPage()
     p.on('pageerror', (e) => errors.push(e.message))
     await p.setViewport(vp)
     await serve(p)
-    const ids = [] // per page: the id counter restarts with each page load
 
     // New-client form.
     await toChoice(p)
@@ -141,7 +144,6 @@ function checkWeight(label, a) {
       const row = await p.$('.vsps-overlay:last-of-type .vsps-weight')
       if (row) await (await row.evaluateHandle((x) => x.closest('.vsps-row') || x.closest('.vsps-field'))).screenshot({ path: path.join(process.env.SHOT_DIR, `weight-${vp.width}.png`) })
     }
-    ids.push(a.selId)
     await axeScan(p, `${vp.name} new client`)
 
     // Add-a-pet form (returning client → email → "A new pet").
@@ -156,9 +158,7 @@ function checkWeight(label, a) {
     check(`${vp.name}: reached the pet chips`, await clickText(p, '.vsps-overlay', /new pet/i))
     const c = await auditWeight(p)
     checkWeight(`${vp.name} add a pet`, c)
-    ids.push(c.selId)
     await axeScan(p, `${vp.name} add a pet`)
-    check(`${vp.name}: each form gives the unit select its own id`, ids.every(Boolean) && new Set(ids).size === ids.length, ids)
     await p.close()
   }
   check('no page errors', errors.length === 0, errors)
