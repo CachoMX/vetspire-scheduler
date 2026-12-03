@@ -276,7 +276,26 @@ $GLOBALS['vsps_replies'] = array( array( 'data' => array( 'publicSettings' => ar
 $list                    = $nectar->get_species();
 check( 'Nectar: Direct Online Booking → Species Allowed', array( 'FELINE', 'Canine', 'Mouse', 'Feline', 'Bovine' ) === $list && false !== strpos( $GLOBALS['vsps_sent'][0]['query'], 'publicSettings' ), $list );
 
-check( 'Vetspire has no species list yet: its form keeps Dog / Cat / Other', ! method_exists( $api, 'get_species' ) );
+$vs_species = array( 'species' => array(
+	array( 'code' => 'CANINE', 'label' => 'Canine' ),
+	array( 'code' => 'CAVIA_PORCELLUS', 'label' => 'Cavia Porcellus (Guinea Pig)' ),
+	array( 'code' => 'FELINE', 'label' => 'Feline' ),
+	array( 'code' => 'OTHER', 'label' => 'Other' ),
+) );
+$GLOBALS['vsps_sent']    = array();
+$GLOBALS['vsps_replies'] = array( array( 'data' => array( 'org' => array( 'preferences' => array( array( 'name' => 'species_restrictions', 'value' => 'feline,canine, cavia porcellus (guinea pig) ,other' ) ) ) ) + $vs_species ) );
+$list                    = $api->get_species();
+check( 'Vetspire: the org "Restrict Species Selection" list, in Vetspire spelling and order', array( 'Canine', 'Cavia Porcellus (Guinea Pig)', 'Feline', 'Other' ) === $list && false !== strpos( $GLOBALS['vsps_sent'][0]['query'], 'species_restrictions' ), $list );
+$GLOBALS['vsps_replies'] = array( array( 'data' => array( 'org' => array( 'preferences' => array( array( 'name' => 'species_restrictions', 'value' => null ) ) ) ) + $vs_species ) );
+check( 'Vetspire: no restriction set = no list (Dog / Cat / Other)', array() === $api->get_species() );
+$GLOBALS['vsps_replies'] = array( array( 'data' => array( 'org' => array( 'preferences' => array( array( 'name' => 'species_restrictions', 'value' => '' ) ) ) ) + $vs_species ) );
+check( 'Vetspire: an emptied restriction = no list', array() === $api->get_species() );
+$GLOBALS['vsps_replies'] = array( array( 'data' => array( 'org' => array( 'preferences' => array( array( 'name' => 'species_restrictions', 'value' => 'canine,dragon' ) ) ) ) + $vs_species ) );
+check( 'Vetspire: a name Vetspire does not know is left out', array( 'Canine' ) === $api->get_species() );
+$GLOBALS['vsps_replies'] = array( array( 'data' => array( 'org' => array( 'preferences' => array( array( 'name' => 'species_restrictions', 'value' => 'cavia_porcellus,FELINE' ) ) ) ) + $vs_species ) );
+check( 'Vetspire: species codes are matched too (labels sent)', array( 'Cavia Porcellus (Guinea Pig)', 'Feline' ) === $api->get_species() );
+$GLOBALS['vsps_replies'] = array( array( 'errors' => array( array( 'message' => 'boom' ) ) ) );
+check( 'Vetspire: an error is returned, not an empty list (not cached)', is_wp_error( $api->get_species() ) );
 
 $GLOBALS['vsps_test_api'] = $nectar;
 $GLOBALS['vsps_replies']  = array( array( 'data' => array( 'publicSettings' => array( 'directOnlineSchedulingOptions' => array( 'speciesAllowed' => array( 'Canine' ) ) ) ) ) );

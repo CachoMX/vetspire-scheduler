@@ -552,6 +552,49 @@ Notes from the client: " . $c['notes'];
 		return $list;
 	}
 
+	/**
+	 * The species this org allows: Vetspire Settings → "Restrict Species
+	 * Selection", an org preference (`species_restrictions`) holding a comma
+	 * list of lowercase species names. Each is returned in Vetspire's own
+	 * spelling and order (the `species` list); a name Vetspire doesn't know is
+	 * left out. No restriction set = an empty list (Dog / Cat / Other).
+	 *
+	 * @return array|WP_Error
+	 */
+	public function get_species() {
+		$data = $this->request(
+			'{ org { preferences(fields: ["species_restrictions"]) { name value } } species(activeOnly: true) { code label } }'
+		);
+		if ( is_wp_error( $data ) ) {
+			return $data;
+		}
+		$value = '';
+		$prefs = isset( $data['org']['preferences'] ) && is_array( $data['org']['preferences'] ) ? $data['org']['preferences'] : array();
+		foreach ( $prefs as $pref ) {
+			if ( isset( $pref['name'] ) && 'species_restrictions' === $pref['name'] && isset( $pref['value'] ) && is_string( $pref['value'] ) ) {
+				$value = $pref['value'];
+			}
+		}
+		$wanted = array();
+		foreach ( explode( ',', $value ) as $name ) {
+			$name = strtolower( trim( $name ) );
+			if ( '' !== $name ) {
+				$wanted[ $name ] = true;
+			}
+		}
+		$out     = array();
+		$species = isset( $data['species'] ) && is_array( $data['species'] ) ? $data['species'] : array();
+		foreach ( $species as $row ) {
+			$label = isset( $row['label'] ) ? trim( (string) $row['label'] ) : '';
+			$code  = isset( $row['code'] ) ? strtolower( trim( (string) $row['code'] ) ) : '';
+			// The preference has only been seen unset: accept the code as well as the label.
+			if ( '' !== $label && ( isset( $wanted[ strtolower( $label ) ] ) || ( '' !== $code && isset( $wanted[ $code ] ) ) ) ) {
+				$out[] = $label;
+			}
+		}
+		return $out;
+	}
+
 	/** Weight lives in the patient's vitals, not on the patient record: recorded as its own entry. */
 	public function record_patient_weight( $patient_id, $weight, $unit ) {
 		$data = $this->request(

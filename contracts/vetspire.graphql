@@ -40,3 +40,5 @@ query( $loc:ID!, $type:ID!, $date:Date! ){ availableTimes( locationId:$loc, appo
 { clientReferralSources{ id name position } }
 
 { org{ id name }locations{ id name timezone } }
+
+{ org{ preferences( fields:["species_restrictions"] ){ name value } }species( activeOnly:true ){ code label } }

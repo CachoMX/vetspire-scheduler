@@ -10,18 +10,20 @@ Close the ten edits from Nicole's QC round of 2026-11-24 for the booking widget
 Users: pet owners booking on clinic sites (mostly on phones), clinic staff who
 read the records in the PIMS, and Vetcelerator staff who read Scheduler Data.
 
-## Status (2026-11-24)
+## Status (2026-12-03)
 
-Built and covered by offline tests: M1 to M5, M7, M8, and M6 for Nectar. Every
+Built and covered by offline tests: M1 to M8 (M6 on both platforms since 1.32.0). Every
 operation in `contracts/` validates against the Vetspire and Nectar schemas
 the hub stores.
 
 Open:
 
-- M6 on Vetspire. The org's species restriction is an org preference read by
-  name (`org { preferences(fields: [...]) }`), and the name is not in the
-  schema. It needs one look at a live org. Until then Vetspire keeps
-  Dog / Cat / Other and its Settings screen has no species checkbox.
+- M6 on Vetspire (1.32.0): the preference is `species_restrictions` (found in
+  Vetspire's web app, labelled "Restrict Species Selection"): a comma list of
+  lowercase species names, null when unset (EasyVet org 305 on 2026-12-03, so
+  Iowa/Katy would still show Dog / Cat / Other). Nicole (2026-12-02): the
+  setting is ON by default on both platforms; Iowa Colony, Katy and MyVet get it
+  turned off by hand right after the rollout until each clinic's PIMS is checked.
 - M7 on Vetspire does not add the emergency phone: an update replaces the
   client's whole phone list, and the numbers on file must not be at risk.
 - Not run here: the live API suites (no credentials on this machine) and the
@@ -110,7 +112,7 @@ overflow their column on iOS Safari and Chrome.
   types, deduplicated case-insensitively: "FELINE" and "Feline" are one).
 - An empty or failed list falls back to Dog / Cat / Other.
 - The server refuses a species that is not in the list it offered.
-- Behind a setting that is off by default until Nicole confirms each clinic.
+- Behind a setting, on by default (Nicole, 2026-12-02); a clinic can turn it off.
 - Hub: the Nectar proxy allow-list must accept the species operation.
 
 ### M7. Fill blanks on a client already on file (item 9)
@@ -150,7 +152,6 @@ failed` for that site.
 
 - Removing or deactivating orphan pets.
 - Merging duplicate client records in the PIMS.
-- Releasing M6 to clinics.
 
 ## Commands
 

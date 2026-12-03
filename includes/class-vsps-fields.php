@@ -500,7 +500,7 @@ class VSPS_Fields {
 		if ( get_transient( VSPS_Cache::PREFIX . 'species_fail' ) ) {
 			return array();
 		}
-		$list = VSPS_Cache::remember( array( 'species', isset( $settings['default_location'] ) ? (string) $settings['default_location'] : '' ), function () use ( $api ) {
+		$list = VSPS_Cache::remember( array( 'species', isset( $settings['pims'] ) ? (string) $settings['pims'] : '', isset( $settings['default_location'] ) ? (string) $settings['default_location'] : '' ), function () use ( $api ) {
 			return $api->get_species();
 		}, HOUR_IN_SECONDS );
 		if ( ! is_array( $list ) ) {

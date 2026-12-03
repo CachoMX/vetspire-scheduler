@@ -94,5 +94,19 @@ check( 'a Settings save without the hub key field keeps it', $key === $out['hub_
 check( 'Nectar production stays selected', 'production' === $out['nectar_env'] && VSPS_Nectar::LOCATION_ID === $out['default_location'] );
 check( 'no clinic-address setting is stored on the site', ! array_key_exists( 'nectar_clinic', $out ) );
 
+echo "== pet type from the PIMS (both platforms) ==\n";
+$vs  = array( 'pims' => 'vetspire', 'api_token' => 'tok', 'species_from_pims' => 1 );
+$out = save( $vs, array( 'pims' => 'vetspire', 'fields' => array(), 'species_from_pims_shown' => '1' ) );
+check( 'Vetspire: unticking the box turns it off', 0 === $out['species_from_pims'] );
+$out = save( array( 'species_from_pims' => 0 ) + $vs, array( 'pims' => 'vetspire', 'fields' => array(), 'species_from_pims_shown' => '1', 'species_from_pims' => '1' ) );
+check( 'Vetspire: ticking the box turns it on', 1 === $out['species_from_pims'] );
+$out = save( array( 'species_from_pims' => 0 ) + $vs, array( 'pims' => 'vetspire', 'fields' => array() ) );
+check( 'a save from a screen without the box keeps the stored choice', 0 === $out['species_from_pims'] );
+$out = save( array( 'pims' => 'nectar', 'nectar_env' => 'production', 'hub_key' => $key ), array( 'fields' => array() ) );
+check( 'nothing stored yet: on (the default)', 1 === $out['species_from_pims'] );
+$out = save( array( 'pims' => 'nectar', 'nectar_env' => 'production', 'hub_key' => $key, 'species_from_pims' => 1 ), array( 'fields' => array(), 'species_from_pims_shown' => '1' ) );
+check( 'Nectar: unticking the box still turns it off', 0 === $out['species_from_pims'] );
+check( 'a new site starts with the box ticked', 1 === preg_match( "/'species_from_pims'\\s*=>\\s*1,/", file_get_contents( __DIR__ . '/../vetspire-scheduler.php' ) ) );
+
 echo $fails ? "\n$fails FAILED\n" : "\nALL PASS\n";
 exit( $fails ? 1 : 0 );
